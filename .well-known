@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "ng.com.briyeldatasub.twa",
-        "sha256_cert_fingerprints": ["69:BF:B8:C2:48:16:67:74:0E:CA:88:AC:DE:E1:6B:4F:01:2C:47:89:B8:76:47:D5:8A:44:EA:CA:41:D8:4B:9C"]
-      }
-    }]
