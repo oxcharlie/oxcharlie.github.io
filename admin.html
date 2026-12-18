@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0aa0e0">
+<title>BRIYEL Admin</title>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--b:#0aa0e0}
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(160deg,#eef8ff 0%,#cfe9fb 60%,#b3dcf8 100%) fixed;color:#12313f;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom));position:relative}
+button{width:100%;padding:13px;margin-top:14px;border:0;border-radius:14px;background:var(--b);color:#fff;font-size:15px;font-weight:600}
+button:disabled{opacity:.6}
+button.ghost{background:transparent;color:var(--b);border:1px solid var(--b)}
+button.ibtn{position:absolute;top:calc(env(safe-area-inset-top) + 12px);width:38px;height:38px;margin:0;padding:0;border-radius:50%;background:#e8f5ff;color:#0a7fc4;font-size:18px;box-shadow:4px 4px 10px #b3d3ea,-4px -4px 10px #fff;display:flex;align-items:center;justify-content:center;z-index:5}
+#back{left:12px}
+#themeBtn{right:12px}
+.mlg{width:44px;height:44px;border-radius:13px;background:#f7fbff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#0a7fc4;box-shadow:0 5px 14px #0a7fc433;margin:2px auto 4px}
+h1{color:var(--b);text-align:center;font-size:17px;letter-spacing:.5px;margin-bottom:12px}
+.hide{display:none!important}
+.dcard{background:linear-gradient(160deg,#eaf6ff,#cfe9fb);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:6px 6px 14px #b3d3ea,-6px -6px 14px #f6fbff}
+.sec{font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5b7a98;margin:12px 2px 7px}
+.sec:first-child{margin-top:2px}
+.nin{display:block;width:100%;border:0;border-radius:18px;padding:12px 14px;font-size:16px;background:#d9ecfa;color:#12313f;box-shadow:inset 5px 5px 12px #b3d3ea,inset -5px -5px 12px #f6fbff;outline:none;resize:none}
+.cbtn{margin-top:16px;padding:15px;border-radius:24px;font-size:17px;background:linear-gradient(180deg,#52b6ff,#1e86e8);box-shadow:0 10px 24px #1e86e84d}
+.bal{background:linear-gradient(135deg,#0aa0e0,#0780b3);color:#fff;border-radius:24px;padding:15px 16px;margin-bottom:12px;box-shadow:0 12px 28px #0a7fc440}
+.bal>small{opacity:.85;font-size:13px}
+.bal .big{display:block;font-size:26px;margin:2px 0 10px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini div{background:#ffffff26;border-radius:14px;padding:9px 12px}
+.mini small{display:block;font-size:11px;opacity:.85}
+.mini b{font-size:16px}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 12px}
+.qt{position:relative;width:100%;border:0;margin:0;padding:12px 4px 10px;border-radius:20px;background:#dff0fc;color:#12313f;font-size:12px;font-weight:600;box-shadow:5px 5px 12px #b3d3ea,-5px -5px 12px #f6fbff;display:flex;flex-direction:column;align-items:center;gap:7px}
+.qt .qi{width:42px;height:42px;border-radius:14px;background:#e8f5ff;color:#0a7fc4;display:flex;align-items:center;justify-content:center}
+.qt .bdg{display:none;position:absolute;top:7px;right:9px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center}
+.subtop h2{color:#0a7fc4;font-size:17px;text-align:center;margin:0 0 12px;padding:0 44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{width:auto;margin:0;padding:9px 16px;border-radius:18px;background:#dff0fc;color:#0a7fc4;font-size:14px;font-weight:600;box-shadow:4px 4px 10px #b3d3ea,-4px -4px 10px #f6fbff}
+.chip.on{box-shadow:inset 4px 4px 10px #b3d3ea,inset -4px -4px 10px #f6fbff}
+.row{padding:12px 0;border-bottom:1px solid #c5def0;font-size:14px}
+.row:last-child{border:0}
+.top{display:flex;justify-content:space-between;gap:8px}
+.sub{color:#6b8794;font-size:12px;margin-top:2px;word-break:break-word}
+.ok{color:#0a8a3a}.bad{color:#c22}.wait{color:#c77700}
+button.sm{width:auto;padding:8px 14px;margin:8px 8px 0 0;font-size:13px;border-radius:14px}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kd{margin:0;padding:11px 4px;border-radius:16px;font-size:12px;line-height:1.3;background:#dff0fc;color:#12313f;box-shadow:4px 4px 10px #b3d3ea,-4px -4px 10px #f6fbff}
+.kd.on.good{background:#16a34a;color:#fff;box-shadow:none}
+.kd.on.bad{background:#dc2626;color:#fff;box-shadow:none}
+.kd.on.info{background:#0aa0e0;color:#fff;box-shadow:none}
+.annp{display:flex;align-items:flex-start;gap:8px;border-radius:18px;padding:11px 14px;font-size:14px;line-height:1.4;font-weight:500;color:#fff;background:#0aa0e0;word-break:break-word}
+.annp.good{background:#16a34a}.annp.bad{background:#dc2626}.annp.info{background:#0aa0e0}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;margin-left:6px;color:#fff;background:#6b8794}
+.pill.on{background:#16a34a}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12313f;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;max-width:90%;opacity:0;pointer-events:none;transition:.25s;z-index:300;text-align:center}
+#toast.show{opacity:1}
+
+body.dark{background:linear-gradient(160deg,#0b1620 0%,#0e1d29 60%,#112636 100%) fixed;color:#e3eef5}
+body.dark h1,body.dark .subtop h2{color:#4cc0f5}
+body.dark .mlg{background:#172a38;color:#4cc0f5;box-shadow:0 5px 14px #00000066}
+body.dark button.ibtn{background:#172a38;color:#4cc0f5;box-shadow:4px 4px 10px #070f15,-4px -4px 10px #1f3646}
+body.dark #themeBtn{color:#ffd666}
+body.dark .dcard{background:linear-gradient(160deg,#142532,#0f1e2a);box-shadow:6px 6px 14px #070f15,-6px -6px 14px #1b3141;color:#e3eef5}
+body.dark .sec{color:#8fa9b8}
+body.dark .sub{color:#8fa9b8}
+body.dark .nin{background:#0f1e2a;color:#e3eef5;box-shadow:inset 5px 5px 12px #070f15,inset -5px -5px 12px #1b3141}
+body.dark .qt,body.dark .chip,body.dark .kd{background:#142532;color:#e3eef5;box-shadow:5px 5px 12px #070f15,-5px -5px 12px #1b3141}
+body.dark .qt .qi{background:#1a3042;color:#4cc0f5}
+body.dark .chip{color:#4cc0f5}
+body.dark .chip.on{box-shadow:inset 4px 4px 10px #070f15,inset -4px -4px 10px #1b3141}
+body.dark .kd.on.good{background:#16a34a;color:#fff;box-shadow:none}
+body.dark .kd.on.bad{background:#dc2626;color:#fff;box-shadow:none}
+body.dark .kd.on.info{background:#0aa0e0;color:#fff;box-shadow:none}
+body.dark .row{border-color:#1f3646}
+body.dark button.ghost{color:#4cc0f5;border-color:#2a4a62}
+body.dark button.sm.ghost{background:transparent}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="wrap">
+  <button class="ibtn" id="back" aria-label="Back">&#8592;</button>
+  <button class="ibtn" id="themeBtn" aria-label="Toggle dark mode"></button>
+  <div class="mlg">B</div>
+  <h1>BRIYEL ADMIN</h1>
+
+  <div id="login" class="dcard hide">
+    <div class="sec">ADMIN EMAIL</div>
+    <input id="lEmail" class="nin" type="email" autocomplete="email" placeholder="admin@gmail.com">
+    <div class="sec">PASSWORD</div>
+    <input id="lPass" class="nin" type="password" autocomplete="current-password" placeholder="Password">
+    <button id="lGo" class="cbtn">Login</button>
+  </div>
+
+  <div id="panel" class="hide">
+    <div id="home">
+      <div class="bal">
+        <small>Total users balance</small><b class="big" id="stBal">&#8358;0</b>
+        <div class="mini">
+          <div><small>Users</small><b id="stUsers">0</b></div>
+          <div><small>Today sales</small><b id="stSales">&#8358;0</b></div>
+          <div><small>Today orders</small><b id="stCnt">0</b></div>
+          <div><small>Pending</small><b id="stPend">0</b></div>
+        </div>
+      </div>
+      <div class="qs">
+        <button class="qt" data-v="tx"><span class="qi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>Transactions</button>
+        <button class="qt" data-v="pend"><span class="qi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Pending<span class="bdg" id="pendBadge">0</span></button>
+        <button class="qt" data-v="us"><span class="qi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/></svg></span>Users</button>
+        <button class="qt" data-v="pl"><span class="qi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.2"/></svg></span>Plans</button>
+        <button class="qt" data-v="sn"><span class="qi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span>Send money</button>
+        <button class="qt" data-v="an"><span class="qi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span>Announcements</button>
+      </div>
+      <button class="ghost" id="out">Logout</button>
+    </div>
+
+    <div id="sub" class="hide">
+      <div class="subtop"><h2 id="subT"></h2></div>
+      <div id="body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const URL_ = "https://bqgvcblxvjwitrczstpr.supabase.co";
+const KEY = "sb_publishable_dyGbQ2p1084Qw1TuNCCV2g_2TKiQhcC";
+const sb = supabase.createClient(URL_, KEY);
+const $ = (id) => document.getElementById(id);
+const N = (v) => "\u20A6" + Number(v || 0).toLocaleString();
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const TT = { tx: "Transactions", us: "Users", pl: "Plans", sn: "Send money", an: "Announcements" };
+const TXL = { admin_credit: "Admin credit", transfer_out: "Sent to user", deposit: "Wallet funding", data: "Data", airtime: "Airtime" };
+let view = "home", txFilter = "", pendingEmail = "", usersCache = [], annKind = "good", lastAuto = "";
+
+function toast(m) {
+  const t = $("toast");
+  t.textContent = m;
+  t.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove("show"), 3200);
+}
+function applyTheme(d) {
+  document.body.classList.toggle("dark", d);
+  $("themeBtn").textContent = d ? "\u2600\uFE0F" : "\uD83C\uDF19";
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = d ? "#0b1620" : "#0aa0e0";
+  try { localStorage.setItem("theme", d ? "dark" : "light"); } catch (e) {}
+}
+let dk = false; try { dk = localStorage.getItem("theme") === "dark"; } catch (e) {}
+applyTheme(dk);
+$("themeBtn").onclick = () => applyTheme(!document.body.classList.contains("dark"));
+
+async function api(body) {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) throw new Error("Not logged in");
+  const r = await fetch(URL_ + "/functions/v1/admin-api", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token, apikey: KEY },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || "Error " + r.status);
+  return j;
+}
+function rowsOf(j) {
+  if (Array.isArray(j)) return j;
+  for (const k of Object.keys(j || {})) if (Array.isArray(j[k])) return j[k];
+  return [];
+}
+
+/* ---------- Login / start ---------- */
+function showLogin() {
+  $("login").classList.remove("hide");
+  $("panel").classList.add("hide");
+}
+function renderStats(o) {
+  const src = o.overview || o.stats || o;
+  const g = (...k) => { for (const x of k) if (src[x] !== undefined) return src[x]; return 0; };
+  $("stBal").textContent = N(g("totalBalance", "total_balances", "total_balance", "balances"));
+  $("stUsers").textContent = g("users");
+  $("stSales").textContent = N(g("todaySales", "today_sales", "sales_today"));
+  $("stCnt").textContent = g("todayCount", "today_count", "today_orders");
+  const p = Number(g("pending", "pending_count")) || 0;
+  $("stPend").textContent = p;
+  const b = $("pendBadge");
+  b.textContent = p;
+  b.style.display = p > 0 ? "flex" : "none";
+}
+async function start() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return showLogin();
+  try {
+    const o = await api({ action: "overview" });
+    $("login").classList.add("hide");
+    $("panel").classList.remove("hide");
+    renderStats(o);
+  } catch (e) {
+    toast(e.message);
+    showLogin();
+  }
+}
+$("lGo").onclick = async () => {
+  $("lGo").disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim(), password: $("lPass").value });
+  $("lGo").disabled = false;
+  if (error) return toast(error.message);
+  start();
+};
+$("out").onclick = async () => { await sb.auth.signOut(); showHome(); showLogin(); };
+
+/* ---------- Navigation ---------- */
+function showHome() {
+  view = "home";
+  $("home").classList.remove("hide");
+  $("sub").classList.add("hide");
+}
+function openView(v, noPush) {
+  view = v;
+  $("home").classList.add("hide");
+  $("sub").classList.remove("hide");
+  $("subT").textContent = TT[v];
+  if (!noPush) { try { history.pushState({ v: 1 }, ""); } catch (e) {} }
+  window.scrollTo(0, 0);
+  renderView();
+}
+$("back").onclick = () => {
+  if (view === "home") location.href = "./index.html";
+  else { try { history.back(); } catch (e) { showHome(); } }
+};
+window.addEventListener("popstate", showHome);
+document.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => {
+  const v = b.dataset.v;
+  if (v === "pend") { txFilter = "pending"; return openView("tx"); }
+  if (v === "tx") txFilter = "";
+  openView(v);
+}));
+
+function renderView() {
+  if (view === "tx") return viewTx();
+  if (view === "us") return viewUs();
+  if (view === "pl") return viewPl();
+  if (view === "sn") return viewSn();
+  if (view === "an") return viewAn();
+}
+
+/* ---------- Transactions ---------- */
+function txRow(t) {
+  const cls = t.status === "success" ? "ok" : t.status === "failed" ? "bad" : "wait";
+  const d = t.details || {};
+  const info = [d.phone, d.network, d.plan || d.plan_name, d.note].filter(Boolean).join(" \u00B7 ");
+  let h = '<div class="row"><div class="top"><b>' + esc(TXL[t.type] || t.type) + " " + N(t.amount) + '</b><span class="' + cls + '">' + esc(String(t.status || "").toUpperCase()) + "</span></div>" +
+    (info ? '<div class="sub">' + esc(info) + "</div>" : "") +
+    '<div class="sub">' + esc(t.user_email || t.user_id || "") + " \u00B7 " + esc(t.created_at ? String(t.created_at).replace("T", " ").slice(0, 16) : "") + "</div>";
+  if (t.status === "pending") {
+    h += '<button class="sm" data-r="1" data-id="' + esc(t.id) + '">Mark success</button>' +
+         '<button class="sm ghost" data-r="0" data-id="' + esc(t.id) + '">Fail &amp; refund</button>';
+  }
+  return h + "</div>";
+}
+async function viewTx() {
+  $("body").innerHTML = '<div class="chips">' +
+    [["", "All"], ["pending", "Pending"], ["success", "Success"], ["failed", "Failed"]].map((x) => '<button class="chip' + (txFilter === x[0] ? " on" : "") + '" data-f="' + x[0] + '">' + x[1] + "</button>").join("") +
+    '</div><div class="dcard" id="lst"><div class="sub">Loading...</div></div>';
+  try {
+    const j = await api({ action: "transactions", status: txFilter || undefined });
+    const rows = rowsOf(j);
+    if (view !== "tx" || !$("lst")) return;
+    $("lst").innerHTML = rows.length ? rows.map(txRow).join("") : '<div class="sub">Nothing here</div>';
+  } catch (e) { if ($("lst")) $("lst").innerHTML = '<div class="sub bad">' + esc(e.message) + "</div>"; }
+}
+
+/* ---------- Users ---------- */
+function drawUsers() {
+  const q = ($("usq") ? $("usq").value : "").trim().toLowerCase();
+  const rows = usersCache.filter((u) => !q || String(u.email || "").toLowerCase().includes(q));
+  $("usl").innerHTML = rows.length ? rows.map((u) =>
+    '<div class="row"><div class="top"><b>' + esc(u.email) + "</b><span>" + N(u.balance) + "</span></div>" +
+    '<div class="sub">' + esc(u.created_at ? String(u.created_at).slice(0, 10) : "") + "</div>" +
+    '<button class="sm" data-send="' + esc(u.email) + '">Send money</button></div>'
+  ).join("") : '<div class="sub">No users</div>';
+}
+async function viewUs() {
+  $("body").innerHTML = '<input id="usq" class="nin" type="text" placeholder="Search email..." autocapitalize="off" style="margin-bottom:12px"><div class="dcard" id="usl"><div class="sub">Loading...</div></div>';
+  try {
+    const j = await api({ action: "users" });
+    usersCache = rowsOf(j);
+    if (view !== "us" || !$("usl")) return;
+    drawUsers();
+  } catch (e) { if ($("usl")) $("usl").innerHTML = '<div class="sub bad">' + esc(e.message) + "</div>"; }
+}
+
+/* ---------- Plans ---------- */
+function planRow(p) {
+  return '<div class="row"><div class="top"><b>' + esc(p.network) + " " + esc(p.plan_name) + "</b><span>" + esc(p.validity || "") + "</span></div>" +
+    '<div class="sec">SELLING PRICE</div><input class="nin" type="number" inputmode="numeric" id="pp' + esc(p.id) + '" value="' + esc(p.selling_price) + '">' +
+    '<div class="sec">VISIBLE TO USERS</div><select class="nin" id="pv' + esc(p.id) + '"><option value="true"' + (p.is_visible ? " selected" : "") + '>Yes</option><option value="false"' + (!p.is_visible ? " selected" : "") + ">No</option></select>" +
+    '<button class="sm" data-save="' + esc(p.id) + '">Save</button></div>';
+}
+async function viewPl() {
+  $("body").innerHTML = '<div class="dcard" id="pll"><div class="sub">Loading...</div></div>';
+  try {
+    const j = await api({ action: "plans" });
+    const rows = rowsOf(j);
+    if (view !== "pl" || !$("pll")) return;
+    $("pll").innerHTML = rows.length ? rows.map(planRow).join("") : '<div class="sub">No plans</div>';
+  } catch (e) { if ($("pll")) $("pll").innerHTML = '<div class="sub bad">' + esc(e.message) + "</div>"; }
+}
+
+/* ---------- Send money ---------- */
+async function viewSn() {
+  let bal = "";
+  try { const { data } = await sb.from("wallets").select("balance").maybeSingle(); bal = N(data && data.balance); } catch (e) {}
+  $("body").innerHTML = '<div class="dcard"><div class="sec">YOUR WALLET BALANCE</div><b style="font-size:22px">' + esc(bal) + "</b>" +
+    '<div class="sec">USER EMAIL</div><input id="snEmail" class="nin" type="email" autocapitalize="off" placeholder="user@gmail.com">' +
+    '<div class="sec">AMOUNT (\u20A6)</div><input id="snAmt" class="nin" type="number" inputmode="numeric" placeholder="e.g. 1000">' +
+    '<div class="sec">NOTE (OPTIONAL)</div><input id="snNote" class="nin" type="text" maxlength="120" placeholder="e.g. Wallet funding">' +
+    '<button class="cbtn" id="snGo">Send money</button></div>';
+  if (pendingEmail) { $("snEmail").value = pendingEmail; pendingEmail = ""; }
+}
+
+/* ---------- Announcements ---------- */
+const KMAP = { good: "\u2705 ", bad: "\u26A0\uFE0F ", info: "\uD83D\uDCE2 " };
+function tpl() {
+  const net = $("anNet").value, p = net ? net + " network" : "Network";
+  if (annKind === "good") return p + " ya dawo normal. Za ku iya saye yanzu.";
+  if (annKind === "bad") return p + " yana jinkiri a yanzu. Ku \u0257an jira kafin ku sake gwadawa.";
+  return "";
+}
+function prevAn() {
+  const m = $("anMsg").value.trim();
+  const el = $("anPrev");
+  el.className = "annp " + annKind;
+  el.textContent = KMAP[annKind] + (m || "Your message will show here");
+}
+function autoAn() {
+  const m = $("anMsg");
+  if (!m.value.trim() || m.value === lastAuto) { lastAuto = tpl(); m.value = lastAuto; }
+  prevAn();
+}
+function annRow(a) {
+  const on = !!a.active;
+  return '<div class="row"><div class="top"><b>' + esc(KMAP[a.kind] || KMAP.info) + '</b><span>' + (on ? '<span class="pill on">ACTIVE</span>' : '<span class="pill">OFF</span>') + "</span></div>" +
+    '<div style="margin-top:4px">' + esc(a.message) + "</div>" +
+    '<div class="sub">' + esc(a.created_at ? String(a.created_at).replace("T", " ").slice(0, 16) : "") + "</div>" +
+    (on ? '<button class="sm ghost" data-off="' + esc(a.id) + '">Remove</button>' : "") + "</div>";
+}
+async function loadAnn() {
+  const box = $("anList");
+  if (!box) return;
+  try {
+    const j = await api({ action: "ann_list" });
+    const rows = rowsOf(j);
+    if (view !== "an" || !$("anList")) return;
+    $("anList").innerHTML = rows.length ? rows.map(annRow).join("") : '<div class="sub">No announcements yet</div>';
+  } catch (e) { if ($("anList")) $("anList").innerHTML = '<div class="sub bad">' + esc(e.message) + (/unknown action/i.test(e.message) ? " \u2014 add the announcement code to admin-api first." : "") + "</div>"; }
+}
+function viewAn() {
+  annKind = "good"; lastAuto = "";
+  $("body").innerHTML = '<div class="dcard"><div class="sec">TYPE</div><div class="kinds">' +
+    '<button class="kd good on" data-k="good">\u2705 Network ya dawo</button>' +
+    '<button class="kd bad" data-k="bad">\u26A0\uFE0F Network bai da kyau</button>' +
+    '<button class="kd info" data-k="info">\uD83D\uDCE2 Sanarwa</button></div>' +
+    '<div class="sec">NETWORK</div><select id="anNet" class="nin"><option value="">Duk network</option><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select>' +
+    '<div class="sec">MESSAGE</div><textarea id="anMsg" class="nin" rows="3" maxlength="300" placeholder="Rubuta sanarwa..."></textarea>' +
+    '<div class="sec">PREVIEW</div><div id="anPrev" class="annp good"></div>' +
+    '<button class="cbtn" id="anGo">Post to all users</button></div>' +
+    '<div class="sec">RECENT ANNOUNCEMENTS</div><div class="dcard" id="anList"><div class="sub">Loading...</div></div>';
+  autoAn();
+  loadAnn();
+}
+
+/* ---------- Clicks ---------- */
+$("body").addEventListener("input", (e) => {
+  if (e.target.id === "usq") drawUsers();
+  if (e.target.id === "anMsg") prevAn();
+});
+$("body").addEventListener("change", (e) => { if (e.target.id === "anNet") autoAn(); });
+$("body").addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.f !== undefined) {
+    txFilter = b.dataset.f;
+    viewTx();
+  } else if (b.dataset.r !== undefined) {
+    const ok = b.dataset.r === "1";
+    if (!confirm(ok ? "Mark this transaction as SUCCESS?" : "Mark as FAILED and refund the user?")) return;
+    b.disabled = true;
+    try {
+      await api({ action: "resolve", id: b.dataset.id, tx: b.dataset.id, tx_id: b.dataset.id, transaction_id: b.dataset.id, success: ok, ok: ok, status: ok ? "success" : "failed" });
+      toast("Done");
+      start();
+      viewTx();
+    } catch (err) { toast(err.message); b.disabled = false; }
+  } else if (b.dataset.send !== undefined) {
+    pendingEmail = b.dataset.send;
+    openView("sn");
+  } else if (b.id === "snGo") {
+    const email = $("snEmail").value.trim(), amount = Number($("snAmt").value), note = $("snNote").value.trim();
+    if (!email) return toast("Enter the user's email");
+    if (!(amount > 0)) return toast("Enter a valid amount");
+    if (!confirm("Send " + N(amount) + " to " + email + "? It will be deducted from your wallet.")) return;
+    b.disabled = true;
+    try {
+      const j = await api({ action: "transfer", email, amount, note });
+      toast("Sent " + N(amount) + " to " + (j.to || email));
+      start();
+      viewSn();
+    } catch (err) { toast(err.message); b.disabled = false; }
+  } else if (b.dataset.save) {
+    const id = b.dataset.save;
+    b.disabled = true;
+    try {
+      await api({
+        action: "update_plan",
+        id,
+        plan_id: id,
+        selling_price: Number($("pp" + id).value),
+        price: Number($("pp" + id).value),
+        is_visible: $("pv" + id).value === "true",
+        visible: $("pv" + id).value === "true",
+      });
+      toast("Saved");
+    } catch (err) { toast(err.message); }
+    b.disabled = false;
+  } else if (b.dataset.k) {
+    annKind = b.dataset.k;
+    document.querySelectorAll(".kd").forEach((x) => x.classList.toggle("on", x === b));
+    autoAn();
+  } else if (b.id === "anGo") {
+    const message = $("anMsg").value.trim();
+    if (message.length < 3) return toast("Write the announcement first");
+    if (!confirm("Post this announcement to all users?")) return;
+    b.disabled = true;
+    try {
+      await api({ action: "ann_post", message, kind: annKind });
+      toast("Posted. Users will see it within a minute.");
+      loadAnn();
+    } catch (err) { toast(err.message); }
+    b.disabled = false;
+  } else if (b.dataset.off) {
+    if (!confirm("Remove this announcement from the app?")) return;
+    b.disabled = true;
+    try {
+      await api({ action: "ann_off", id: b.dataset.off });
+      toast("Removed");
+      loadAnn();
+    } catch (err) { toast(err.message); b.disabled = false; }
+  }
+});
+
+start();
+</script>
+</body>
+</html>
