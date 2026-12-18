@@ -1,6 +1,6 @@
 // BRIYEL DATA SUB service worker
 // Change this version every time you upload a new index.html
-const CACHE = "briyel-v20";
+const CACHE = "briyel-v21";
 const SHELL = ["./", "./index.html", "./admin.html", "./manifest.webmanifest", "./icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -24,7 +24,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // Supabase and CDN go straight to the network
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
@@ -35,3 +35,4 @@ self.addEventListener("fetch", (e) => {
       .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
   );
 });
+    
