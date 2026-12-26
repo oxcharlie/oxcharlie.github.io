@@ -1,6 +1,6 @@
 // BRIYEL DATA SUB service worker
 // Change this version every time you upload a new index.html
-const CACHE = "briyel-v31";
+const CACHE = "briyel-v32";
 const SHELL = ["./", "./index.html", "./admin.html", "./manifest.webmanifest", "./icon-192.png"];
 
 self.addEventListener("install", (e) => {
