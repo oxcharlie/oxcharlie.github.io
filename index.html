@@ -1173,5 +1173,24 @@ const hideSplash = () => { const sp = document.getElementById("splash"); if (sp)
 Promise.all([ready, new Promise((r) => setTimeout(r, 1800))]).then(hideSplash);
 setTimeout(hideSplash, 7000);
 </script>
+  <script>
+(function () {
+  function canja() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (n.nodeValue.trim() !== "Wallet funding") continue;
+      const el = n.parentElement;
+      n.nodeValue = el.previousElementSibling
+        ? "from BRIYEL DATA SUB"
+        : "CREDIT";
+    }
+  }
+  new MutationObserver(canja).observe(document.body, {
+    childList: true, subtree: true, characterData: true
+  });
+  canja();
+})();
+  </script>
 </body>
 </html>
